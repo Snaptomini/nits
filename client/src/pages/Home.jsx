@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Toran from '../components/Toran.jsx';
-import { apiRequest } from '../api.js';
+import { apiRequest, mediaUrl } from '../api.js';
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
@@ -36,7 +36,7 @@ export default function Home() {
           {categories.map((c) => (
             <Link key={c.id} className="card" to={`/category/${c.id}`}>
               <div className="arch">
-                <div>{c.cover && <img loading="lazy" src={c.cover} alt={c.name} />}</div>
+                <div>{c.cover && <img loading="lazy" src={mediaUrl(c.cover)} alt={c.name} />}</div>
               </div>
               <h3>{c.name}</h3>
             </Link>

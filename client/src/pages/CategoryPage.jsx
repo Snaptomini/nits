@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Toran from '../components/Toran.jsx';
-import { apiRequest } from '../api.js';
+import { apiRequest, mediaUrl } from '../api.js';
 
 export default function CategoryPage() {
   const { id } = useParams();
@@ -47,13 +47,13 @@ export default function CategoryPage() {
               category.media.map((m) => (
                 <figure key={m.id}>
                   {m.type === 'video' ? (
-                    <video controls preload="metadata" src={m.url} />
+                    <video controls preload="metadata" src={mediaUrl(m.url)} />
                   ) : (
                     <img
                       loading="lazy"
-                      src={m.url}
+                      src={mediaUrl(m.url)}
                       alt={m.title || category.name}
-                      onClick={() => openLightbox(m.url)}
+                      onClick={() => openLightbox(mediaUrl(m.url))}
                     />
                   )}
                   {m.title && <figcaption>{m.title}</figcaption>}

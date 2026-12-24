@@ -1,10 +1,18 @@
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+export function mediaUrl(path) {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  return API_BASE + path;
+}
+
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const isFormData = body instanceof FormData;
   const headers = {};
   if (token) headers['x-token'] = token;
   if (body && !isFormData) headers['Content-Type'] = 'application/json';
 
-  const res = await fetch('/api' + path, {
+  const res = await fetch(`${API_BASE}/api${path}`, {
     method,
     headers,
     body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,

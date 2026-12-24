@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiRequest } from '../api.js';
+import { apiRequest, mediaUrl } from '../api.js';
 
 function CategoryEditor({ category, token, setMsg, onChange }) {
   const [name, setName] = useState(category.name);
@@ -124,7 +124,11 @@ function CategoryEditor({ category, token, setMsg, onChange }) {
       <div className="thumbs">
         {category.media.map((m) => (
           <div key={m.id}>
-            {m.type === 'video' ? <video controls src={m.url} /> : <img src={m.url} alt="" />}
+            {m.type === 'video' ? (
+              <video controls src={mediaUrl(m.url)} />
+            ) : (
+              <img src={mediaUrl(m.url)} alt="" />
+            )}
             <input
               value={titles[m.id] ?? ''}
               onChange={(e) => setTitles((prev) => ({ ...prev, [m.id]: e.target.value }))}
