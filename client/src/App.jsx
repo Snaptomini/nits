@@ -1,0 +1,14 @@
+import { Route, Routes } from 'react-router-dom';
+import Home from './pages/Home.jsx';
+import CategoryPage from './pages/CategoryPage.jsx';
+import Admin from './pages/Admin.jsx';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/category/:id" element={<CategoryPage />} />
+      <Route path="/admin" element={<Admin />} />
+    </Routes>
+  );
+}
