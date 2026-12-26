@@ -2,7 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const { auth } = require('../middleware/auth');
-const { upload, removeUpload } = require('../middleware/upload');
+const { upload, storeFile, deleteStoredFile, removeLocalFile } = require('../middleware/upload');
 
 const router = express.Router();
 const cleanText = (v, max) => String(v || '').trim().slice(0, max);
@@ -36,18 +36,20 @@ router.post('/', auth, upload.single('cover'), async (req, res, next) => {
   try {
     const name = cleanText(req.body.name, 60);
     if (!name) {
-      removeUpload(req.file?.filename);
+      removeLocalFile(req.file?.filename);
       return res.status(400).json({ error: 'Naam likho' });
     }
+    const stored = req.file ? await storeFile(req.file) : null;
     const category = await Category.create({
       name,
       about: cleanText(req.body.about, 300),
-      cover: req.file ? '/uploads/' + req.file.filename : '',
+      cover: stored?.url || '',
+      coverPublicId: stored?.publicId || '',
       media: [],
     });
     return res.status(201).json({ ok: true, category });
   } catch (err) {
-    removeUpload(req.file?.filename);
+    removeLocalFile(req.file?.filename);
     return next(err);
   }
 });
@@ -57,21 +59,26 @@ router.put('/:id', auth, findCategory, upload.single('cover'), async (req, res, 
     req.cat.name = cleanText(req.body.name, 60) || req.cat.name;
     req.cat.about = cleanText(req.body.about, 300);
     if (req.file) {
-      removeUpload(req.cat.cover);
-      req.cat.cover = '/uploads/' + req.file.filename;
+      const oldCover = req.cat.cover;
+      const oldPublicId = req.cat.coverPublicId;
+      const stored = await storeFile(req.file);
+      req.cat.cover = stored.url;
+      req.cat.coverPublicId = stored.publicId;
+      await deleteStoredFile(oldCover, oldPublicId, 'image');
     }
     await req.cat.save();
     return res.json({ ok: true, category: req.cat });
   } catch (err) {
-    removeUpload(req.file?.filename);
+    removeLocalFile(req.file?.filename);
     return next(err);
   }
 });
 
 router.delete('/:id', auth, findCategory, async (req, res, next) => {
   try {
-    removeUpload(req.cat.cover);
-    req.cat.media.forEach((m) => removeUpload(m.url));
+    const deletes = [deleteStoredFile(req.cat.cover, req.cat.coverPublicId, 'image')];
+    req.cat.media.forEach((m) => deletes.push(deleteStoredFile(m.url, m.publicId, m.type)));
+    await Promise.all(deletes);
     await req.cat.deleteOne();
     return res.json({ ok: true });
   } catch (err) {
@@ -81,16 +88,23 @@ router.delete('/:id', auth, findCategory, async (req, res, next) => {
 
 router.post('/:id/media', auth, findCategory, upload.array('files'), async (req, res, next) => {
   try {
-    const items = (req.files || []).map((f) => ({
-      url: '/uploads/' + f.filename,
-      type: f.mimetype.split('/')[0],
-      title: '',
-    }));
+    const files = req.files || [];
+    const items = await Promise.all(
+      files.map(async (f) => {
+        const stored = await storeFile(f);
+        return {
+          url: stored.url,
+          publicId: stored.publicId,
+          type: stored.type,
+          title: '',
+        };
+      })
+    );
     req.cat.media.unshift(...items);
     await req.cat.save();
     return res.status(201).json({ ok: true, category: req.cat });
   } catch (err) {
-    (req.files || []).forEach((f) => removeUpload(f.filename));
+    (req.files || []).forEach((f) => removeLocalFile(f.filename));
     return next(err);
   }
 });
@@ -111,7 +125,7 @@ router.delete('/:id/media/:mid', auth, findCategory, async (req, res, next) => {
   try {
     const item = req.cat.media.id(req.params.mid);
     if (!item) return res.sendStatus(404);
-    removeUpload(item.url);
+    await deleteStoredFile(item.url, item.publicId, item.type);
     item.deleteOne();
     await req.cat.save();
     return res.json({ ok: true });

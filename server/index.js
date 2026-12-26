@@ -4,7 +4,7 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const connectDB = require('./config/db');
-const { UPLOAD_DIR } = require('./middleware/upload');
+const { UPLOAD_DIR, CLOUDINARY_ENABLED } = require('./middleware/upload');
 const authRoutes = require('./routes/auth');
 const categoryRoutes = require('./routes/categories');
 
@@ -46,6 +46,11 @@ app.use((err, _req, res, _next) => {
 
 connectDB(MONGODB_URI)
   .then(() => {
+    console.log(
+      CLOUDINARY_ENABLED
+        ? 'Media storage: Cloudinary enabled'
+        : 'Media storage: local disk fallback (set CLOUDINARY_* env vars for Cloudinary)'
+    );
     app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
   })
   .catch((err) => {
