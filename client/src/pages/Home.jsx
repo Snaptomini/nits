@@ -8,7 +8,7 @@ export default function Home() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    document.title = 'Shubh Decor | Wedding aur event decoration';
+    document.title = 'Divine Creation | Exclusive events, priceless memories';
     apiRequest('/categories').then(({ ok, data }) => {
       if (ok && Array.isArray(data)) {
         setCategories(data);
@@ -22,6 +22,7 @@ export default function Home() {
     <>
       <header className="hero">
         <Toran />
+        <img className="hero-logo" src="/logo.png" alt="Divine Creation — Exclusive events priceless memories" />
         <h1>Har rasam ko banayein yaadgaar</h1>
         <p>Haldi se reception tak, phoolon, roshni aur rangon se saji aapki khushiyan.</p>
         <a className="btn" href="#work">
@@ -45,10 +46,22 @@ export default function Home() {
       </main>
 
       <footer>
-        <h3>Shubh Decor</h3>
-        <p>
-          Booking ke liye: <a href="https://wa.me/910000000000">WhatsApp karein</a>
-        </p>
+        <img className="footer-logo" src="/logo.png" alt="Divine Creation" />
+        <h3>Divine Creation</h3>
+        <p className="tagline">Exclusive events priceless memories</p>
+        <div className="contact-links">
+          <a href="https://wa.me/917990657405" target="_blank" rel="noreferrer">
+            WhatsApp: 79906 57405
+          </a>
+          <a href="tel:+919023496109">Call: 90234 96109</a>
+          <a
+            href="https://www.instagram.com/Divine_creation2909/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Instagram: @Divine_creation2909
+          </a>
+        </div>
       </footer>
     </>
   );

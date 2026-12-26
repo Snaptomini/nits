@@ -11,13 +11,13 @@ export default function CategoryPage() {
   const dialogRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Gallery | Shubh Decor';
+    document.title = 'Gallery | Divine Creation';
     setNotFound(false);
     setCategory(null);
     apiRequest(`/categories/${id}`).then(({ ok, data }) => {
       if (ok && data) {
         setCategory(data);
-        document.title = `${data.name} | Shubh Decor`;
+        document.title = `${data.name} | Divine Creation`;
       } else {
         setNotFound(true);
       }

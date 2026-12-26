@@ -160,7 +160,7 @@ export default function Admin() {
   }, []);
 
   useEffect(() => {
-    document.title = 'Admin | Shubh Decor';
+    document.title = 'Admin | Divine Creation';
   }, []);
 
   async function handleLogin(e) {
@@ -216,7 +216,10 @@ export default function Admin() {
   return (
     <div className="admin">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Admin panel</h1>
+        <div className="row" style={{ alignItems: 'center', marginTop: 0 }}>
+          <img className="admin-logo" src="/logo.png" alt="Divine Creation" />
+          <h1>Admin panel</h1>
+        </div>
         <div className="row">
           <Link className="btn" to="/">
             Website dekho
