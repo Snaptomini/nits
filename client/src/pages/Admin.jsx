@@ -152,11 +152,14 @@ function CategoryEditor({ category, token, setMsg, onChange }) {
 export default function Admin() {
   const [token, setToken] = useState('');
   const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
 
   const loadCategories = useCallback(async () => {
+    setLoading(true);
     const { ok, data } = await apiRequest('/categories');
     if (ok && Array.isArray(data)) setCategories(data);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -253,15 +256,21 @@ export default function Admin() {
             <button className="btn">Add karein</button>
           </form>
 
-          {categories.map((c) => (
-            <CategoryEditor
-              key={c.id}
-              category={c}
-              token={token}
-              setMsg={setMsg}
-              onChange={handleChange}
-            />
-          ))}
+          {loading
+            ? Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="box" aria-hidden="true">
+                  <div className="skel skel-line skel-admin-row" />
+                </div>
+              ))
+            : categories.map((c) => (
+                <CategoryEditor
+                  key={c.id}
+                  category={c}
+                  token={token}
+                  setMsg={setMsg}
+                  onChange={handleChange}
+                />
+              ))}
         </div>
       )}
     </div>

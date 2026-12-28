@@ -14,7 +14,13 @@ export default function Toran() {
   return (
     <div className="toran" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <i key={i} style={{ '--h': `${HEIGHTS[i % 4]}px` }} />
+        <i
+          key={i}
+          style={{
+            '--h': `${HEIGHTS[i % 4]}px`,
+            '--d': `${(i % 5) * 0.35}s`,
+          }}
+        />
       ))}
     </div>
   );

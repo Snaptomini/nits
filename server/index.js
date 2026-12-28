@@ -49,7 +49,7 @@ connectDB(MONGODB_URI)
     console.log(
       CLOUDINARY_ENABLED
         ? 'Media storage: Cloudinary enabled'
-        : 'Media storage: local disk fallback (set CLOUDINARY_* env vars for Cloudinary)'
+        : 'Media storage: ERROR - CLOUDINARY_* env vars missing (uploads will fail until set)'
     );
     app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
   })
