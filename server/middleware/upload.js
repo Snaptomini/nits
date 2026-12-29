@@ -76,6 +76,7 @@ async function storeFile(file) {
     const result = await cloudinary.uploader.upload(file.path, {
       folder: CLOUDINARY_FOLDER,
       resource_type: type === 'video' ? 'video' : 'image',
+      timeout: 120000,
     });
 
     return {

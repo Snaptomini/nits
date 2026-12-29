@@ -27,7 +27,9 @@ app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(UPLOAD_DIR));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.get('/api/health', (_req, res) =>
+  res.json({ ok: true, storage: CLOUDINARY_ENABLED ? 'cloudinary' : 'unconfigured' })
+);
 app.use('/api', authRoutes);
 app.use('/api/categories', categoryRoutes);
 
